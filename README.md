@@ -11,7 +11,7 @@ This project is a fork of [pchomik/glint](https://github.com/pchomik/glint).
 - **Visual Focus Indicator** - Draws a colored border around the active window
 - **Customizable Appearance** - Adjust border width, corner radius, and color
 - **System Window Filtering** - Automatically ignores system windows (taskbar, start menu, etc.)
-- **Regex-based Filtering** - Exclude specific windows by title or class using regular expressions
+- **Regex-based Filtering** - Choose the windows that get a border, or exclude some, by title or class using regular expressions
 - **Multi-monitor Support** - Works across all monitors
 - **DPI Aware** - Properly scales with monitor DPI settings
 
@@ -31,7 +31,12 @@ Restart Glint to apply your changes.
 | `window_border_width` | integer | `3` | Border width in pixels |
 | `window_border_radius` | integer | `0` | Corner radius in pixels (0 = sharp corners) |
 | `window_border_color` | string | `"#8dbcff"` | Border color in `#RRGGBB` form |
-| `ignored_windows` | array | `[]` | List of regex patterns to match window titles |
+| `enabled_windows` | array | `[]` | Regex patterns. Only matching windows get a border. When not empty, `ignored_windows` is not used |
+| `ignored_windows` | array | `[]` | Regex patterns. Matching windows get no border |
+
+Both lists match against the window title and the window class name, joined by one space.
+For example, Notepad gives `Untitled - Notepad Notepad`.
+Taskbars, the Start menu and the desktop never get a border, whatever these lists say.
 
 ### Example Configuration
 
@@ -115,11 +120,38 @@ window_border_color = "#FF8800"
 
 <details>
 
+<summary>enabled_windows</summary>
+
+#### `enabled_windows`
+
+A list of regular expression patterns. Only windows that match one of these patterns get a border.
+When this list has any entry, `ignored_windows` is not used at all.
+A pattern that is not a valid regular expression is skipped.
+If every pattern is invalid, no window gets a border, so you can see that the list needs fixing.
+
+- **Type:** Array of strings
+- **Default:** Empty array `[]`, which means all windows can get a border
+
+```toml
+enabled_windows = [
+    # Visual Studio Code
+    "Visual Studio Code",
+
+    # Windows Terminal, by its window class
+    "CASCADIA_HOSTING_WINDOW_CLASS$",
+]
+```
+
+</details>
+
+<details>
+
 <summary>ignored_windows</summary>
 
 #### `ignored_windows`
 
-A list of regular expression patterns. Windows with titles matching any of these patterns will not have a border drawn around them.
+A list of regular expression patterns. Windows that match any of these patterns will not have a border drawn around them.
+This list is used only when `enabled_windows` is empty.
 
 - **Type:** Array of strings
 - **Default:** Empty array `[]`
