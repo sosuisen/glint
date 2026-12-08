@@ -139,8 +139,8 @@ If every pattern is invalid, no window gets a border, so you can see that the li
 
 ```toml
 enabled_windows = [
-    # Visual Studio Code
-    "Visual Studio Code",
+    # Emacs
+    "Emacs",
 
     # Windows Terminal, by its window class
     "CASCADIA_HOSTING_WINDOW_CLASS$",
