@@ -3,6 +3,11 @@
 A lightweight Windows application that draws a visual border around the currently focused window. Designed to work seamlessly with window managers like GlazeWM to provide clear visual feedback on which window has focus.
 
 This project is a fork of [pchomik/glint](https://github.com/pchomik/glint).
+The fork adds:
+
+- `window_border_color` to set the border color
+- `enabled_windows` to draw borders only on the windows you choose
+- **Open config.toml** in the tray menu
 
 <img src="https://raw.githubusercontent.com/sosuisen/glint/main/docs/preview.png" width="800" alt="Preview">
 
