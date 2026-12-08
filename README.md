@@ -23,6 +23,7 @@ The application reads configuration from `%APPDATA%\Glint\config.toml` (i.e., `C
 |--------|------|---------|-------------|
 | `window_border_width` | integer | `3` | Border width in pixels |
 | `window_border_radius` | integer | `0` | Corner radius in pixels (0 = sharp corners) |
+| `window_border_color` | string | `"#8dbcff"` | Border color in `#RRGGBB` form |
 | `ignored_windows` | array | `[]` | List of regex patterns to match window titles |
 
 ### Example Configuration
@@ -35,6 +36,9 @@ window_border_width = 4
 
 # Corner radius in pixels (default: 0)
 window_border_radius = 8
+
+# Border color in #RRGGBB form (default: "#8dbcff")
+window_border_color = "#FFFFFF"
 
 # Regex patterns for windows to ignore
 # The border will not be drawn for windows matching these patterns
@@ -79,6 +83,25 @@ Controls the corner radius of the border. Set to `0` for sharp corners.
 
 ```toml
 window_border_radius = 10
+```
+
+</details>
+
+<details>
+
+<summary>window_border_color</summary>
+
+#### `window_border_color`
+
+Sets the color of the border. Write it as `#` and six hex digits.
+Upper and lower case both work.
+If the value is not in this form, the default color is used.
+
+- **Type:** String
+- **Default:** `"#8dbcff"`
+
+```toml
+window_border_color = "#FF8800"
 ```
 
 </details>

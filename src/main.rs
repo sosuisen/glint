@@ -1,5 +1,8 @@
 #![windows_subsystem = "windows"]
 
+mod color;
+
+use color::Rgb;
 use dirs;
 use regex::Regex;
 use std::fs;
@@ -18,15 +21,14 @@ use windows::Win32::UI::HiDpi::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 // Configuration
-// #8dbcff -> R=141, G=188, B=255
-const BORDER_COLOR: D2D1_COLOR_F = D2D1_COLOR_F {
-    r: 141.0 / 255.0,
-    g: 188.0 / 255.0,
-    b: 1.0,
-    a: 1.0,
+const DEFAULT_BORDER_COLOR: Rgb = Rgb {
+    r: 0x8d,
+    g: 0xbc,
+    b: 0xff,
 };
 
 // Global state
+static mut BORDER_COLOR: D2D1_COLOR_F = to_d2d_color(DEFAULT_BORDER_COLOR);
 static mut OVERLAY_HWND: HWND = HWND(std::ptr::null_mut());
 static mut BORDER_WIDTH_PX: i32 = 3;
 static mut CORNER_RADIUS_PX: i32 = 0;
@@ -45,6 +47,7 @@ const SYSTEM_IGNORE_CLASSES: &[&str] = &[
 fn load_config() {
     let mut width = 3;
     let mut radius = 0;
+    let mut color = DEFAULT_BORDER_COLOR;
     let mut regexes = Vec::new();
 
     if let Some(config_dir) = dirs::config_dir() {
@@ -64,6 +67,14 @@ fn load_config() {
                         .and_then(|v| v.as_integer())
                     {
                         radius = r as i32;
+                    }
+                    // An invalid color keeps the default, like an invalid regex is skipped
+                    if let Some(c) = value
+                        .get("window_border_color")
+                        .and_then(|v| v.as_str())
+                        .and_then(|s| s.parse::<Rgb>().ok())
+                    {
+                        color = c;
                     }
                     // Compile regex patterns
                     if let Some(patterns) = value.get("ignored_windows").and_then(|v| v.as_array())
@@ -85,7 +96,17 @@ fn load_config() {
     unsafe {
         BORDER_WIDTH_PX = width;
         CORNER_RADIUS_PX = radius;
+        BORDER_COLOR = to_d2d_color(color);
         IGNORED_REGEXES = regexes;
+    }
+}
+
+const fn to_d2d_color(c: Rgb) -> D2D1_COLOR_F {
+    D2D1_COLOR_F {
+        r: c.r as f32 / 255.0,
+        g: c.g as f32 / 255.0,
+        b: c.b as f32 / 255.0,
+        a: 1.0,
     }
 }
 
@@ -393,7 +414,9 @@ unsafe fn draw_d2d_border(
                     a: 0.0,
                 }));
 
-                if let Ok(brush) = rt.CreateSolidColorBrush(&BORDER_COLOR, None) {
+                if let Ok(brush) =
+                    rt.CreateSolidColorBrush(&*std::ptr::addr_of!(BORDER_COLOR), None)
+                {
                     // Draw Rounded Rectangle
                     // The stroke is centered on the path.
                     // We want the border to be exactly `border_width` thick.
