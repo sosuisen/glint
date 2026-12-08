@@ -1,10 +1,19 @@
 name: Build and Release
 
+# A change to the docs alone cannot change the build or the tests.
 on:
   push:
     branches: [ "main" ]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   pull_request:
     branches: [ "main" ]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
 
 env:
   CARGO_TERM_COLOR: always
@@ -15,6 +24,19 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    - name: Install rustfmt and clippy
+      run: rustup component add rustfmt clippy
+
+    # Only check here. Formatting in CI would let unformatted code stay in the repository.
+    - name: Check formatting
+      run: cargo fmt --check
+
+    - name: Clippy
+      run: cargo clippy --all-targets
+
+    - name: Test
+      run: cargo test
 
     - name: Build
       run: cargo build --release --verbose
