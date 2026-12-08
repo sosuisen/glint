@@ -2,12 +2,13 @@
 
 mod color;
 mod config_file;
+mod window_filter;
 
 use color::Rgb;
-use regex::Regex;
 use std::fs;
 use toml::Value;
 use tray_item::{IconSource, TrayItem};
+use window_filter::WindowFilter;
 use windows::core::w;
 use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Direct2D::Common::*;
@@ -32,7 +33,7 @@ static mut BORDER_COLOR: D2D1_COLOR_F = to_d2d_color(DEFAULT_BORDER_COLOR);
 static mut OVERLAY_HWND: HWND = HWND(std::ptr::null_mut());
 static mut BORDER_WIDTH_PX: i32 = 3;
 static mut CORNER_RADIUS_PX: i32 = 0;
-static mut IGNORED_REGEXES: Vec<Regex> = Vec::new();
+static mut WINDOW_FILTER: WindowFilter = WindowFilter::Ignored(Vec::new());
 static mut D2D_FACTORY: Option<ID2D1Factory> = None;
 
 // Hardcoded list of window classes to ALWAYS skip (System UI)
@@ -48,7 +49,7 @@ fn load_config() {
     let mut width = 3;
     let mut radius = 0;
     let mut color = DEFAULT_BORDER_COLOR;
-    let mut regexes = Vec::new();
+    let mut filter = WindowFilter::default();
 
     if let Some(path) = config_file::path() {
         if path.exists() {
@@ -74,18 +75,7 @@ fn load_config() {
                     {
                         color = c;
                     }
-                    // Compile regex patterns
-                    if let Some(patterns) = value.get("ignored_windows").and_then(|v| v.as_array())
-                    {
-                        for pattern in patterns {
-                            if let Some(pattern_str) = pattern.as_str() {
-                                // Attempt to compile regex, ignore invalid ones
-                                if let Ok(re) = Regex::new(pattern_str) {
-                                    regexes.push(re);
-                                }
-                            }
-                        }
-                    }
+                    filter = WindowFilter::from_config(&value);
                 }
             }
         }
@@ -95,7 +85,7 @@ fn load_config() {
         BORDER_WIDTH_PX = width;
         CORNER_RADIUS_PX = radius;
         BORDER_COLOR = to_d2d_color(color);
-        IGNORED_REGEXES = regexes;
+        WINDOW_FILTER = filter;
     }
 }
 
@@ -259,11 +249,9 @@ unsafe fn update_overlay() {
     let title = get_window_title(active_hwnd);
     let window_info = format!("{} {}", title, class);
 
-    for re in unsafe { &*std::ptr::addr_of!(IGNORED_REGEXES) } {
-        if re.is_match(&window_info) {
-            hide_overlay(overlay_hwnd);
-            return;
-        }
+    if !(*std::ptr::addr_of!(WINDOW_FILTER)).shows_border(&window_info) {
+        hide_overlay(overlay_hwnd);
+        return;
     }
 
     // --- Rendering Logic ---
