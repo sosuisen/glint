@@ -3,4 +3,5 @@
 # plans
 
 ## ユーザータスク
-- [ ] config.tomlの`window_border_color`で、枠の色を`#RRGGBB`の形で設定できる
+- [x] config.tomlの`window_border_color`で、枠の色を`#RRGGBB`の形で設定できる
+- [ ] タスクトレイのメニューから、config.tomlを開ける

@@ -17,6 +17,11 @@ A lightweight Windows application that draws a visual border around the currentl
 
 The application reads configuration from `%APPDATA%\Glint\config.toml` (i.e., `C:\Users\<YourUsername>\AppData\Roaming\Glint\config.toml`).
 
+To edit it, right-click the Glint icon in the system tray and choose **Open config.toml**.
+The file opens in the app set for `.toml` files, or in Notepad if there is none.
+If the file does not exist yet, Glint creates an empty one first.
+Restart Glint to apply your changes.
+
 ### Available Options
 
 | Option | Type | Default | Description |

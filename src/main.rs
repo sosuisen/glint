@@ -1,9 +1,9 @@
 #![windows_subsystem = "windows"]
 
 mod color;
+mod config_file;
 
 use color::Rgb;
-use dirs;
 use regex::Regex;
 use std::fs;
 use toml::Value;
@@ -50,9 +50,7 @@ fn load_config() {
     let mut color = DEFAULT_BORDER_COLOR;
     let mut regexes = Vec::new();
 
-    if let Some(config_dir) = dirs::config_dir() {
-        let path = config_dir.join("Glint").join("config.toml");
-
+    if let Some(path) = config_file::path() {
         if path.exists() {
             if let Ok(content) = fs::read_to_string(&path) {
                 if let Ok(value) = content.parse::<Value>() {
@@ -125,6 +123,8 @@ fn init_d2d() -> windows::core::Result<()> {
 fn main() -> windows::core::Result<()> {
     let mut tray: TrayItem = TrayItem::new("Glint", IconSource::Resource("main-icon")).unwrap();
     tray.add_label("Glint").unwrap();
+    tray.add_menu_item("Open config.toml", config_file::open)
+        .unwrap();
     tray.add_menu_item("Quit", || std::process::exit(0))
         .unwrap();
 
