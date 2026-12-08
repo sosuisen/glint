@@ -4,7 +4,7 @@ A lightweight Windows application that draws a visual border around the currentl
 
 This project is a fork of [pchomik/glint](https://github.com/pchomik/glint).
 
-<img src="https://raw.githubusercontent.com/pchomik/glint/main/docs/preview.png" width="800" alt="Preview">
+<img src="https://raw.githubusercontent.com/sosuisen/glint/main/docs/preview.png" width="800" alt="Preview">
 
 ## Features
 
